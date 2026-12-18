@@ -1,0 +1,7 @@
+library(BiocManager)
+library(GO.db)
+library(DOSE)
+library(enrichplot)
+library(GDCRNATools)
+library(clusterProfiler)
+library(org.Hs.eg.db)
