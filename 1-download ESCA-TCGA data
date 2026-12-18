@@ -1,0 +1,42 @@
+##### project direction #####
+project <- 'TCGA-ESCA'
+rnadir <- paste(project, 'RNAseq', sep = '/')
+mirdir <- paste(project, 'miRNAs', sep = '/')
+
+##### Download RNAseq data ######
+gdcRNADownload(project.id = 'TCGA-ESCA',
+               data.type = 'RNAseq',
+               write.manifest = FALSE,
+               method = 'gdc-client',
+               directory = rnadir)
+
+##### download mature miRNA date ####
+gdcRNADownload(project.id = 'TCGA-ESCA',
+               data.type = 'miRNAs',
+               write.manifest = FALSE,
+               method = 'gdc-client',
+               directory = mirdir)
+
+###### Parse RNAseq matrix metadata ####
+metaMatrix.RNA <- gdcParseMetadata(project.id = 'TCGA-ESCA',
+                                   data.type = 'RNAseq',
+                                   write.meta = FALSE)
+
+##### filter duplicated samples in RNAseq metadata #####
+metaMatrix.RNA <- gdcFilterDuplicate(metaMatrix.RNA)
+
+##### filter non-primary tumor and non-solid tissue normal samples in RNAseq Metadata #####
+metaMatrix.RNA <- gdcFilterSampleType(metaMatrix.RNA)
+
+###### Parse miRNAs matrix metadata ####
+metaMatrix.MIR <- gdcParseMetadata(project.id = 'TCGA-ESCA',
+                                   data.type = 'miRNAs',
+                                   write.meta = FALSE)
+
+
+##### filter duplicated samples in miRNAs metadata #####
+metaMatrix.MIR <- gdcFilterDuplicate(metaMatrix.MIR)
+
+##### filter non-primary tumor and non-solid tissue normal samples in miRNAs Metadata #####
+metaMatrix.MIR <- gdcFilterSampleType(metaMatrix.MIR)
+
