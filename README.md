@@ -1,6 +1,6 @@
 # DESeq-analysis-for-TCGA-ESCA
 Differential gene-expression analysis of TCGA Esophageal cancer (ESCA): Tumor versus solid normal tissue in R studio
-DESeq analysis for TCGA-ESCA dataset in R Studio.
+DESeq analysis for TCGA-ESCA dataset in R Studio using GDCRNATools package.
 The main question is: which genes are significantly differentially expressed between tumor and normal tissues. 
 In which biological pathways are these genes enriched?
 Which genes are significantly associate with overall survival in patients with esophageal cancer?
@@ -8,3 +8,6 @@ Which genes are significantly associate with overall survival in patients with e
 1.	Download and filter RNAseq and miRNA data 
 Dataset for RNAseq and MIRseq are “downloaded” from The Cancer Genome Atlas (TCGA) database.
 ID the project with “parse” and “filter” for duplications in samples.
+2.	Merge and normalize
+Merge raw counts data that is downloaded from GDC to a single expression matrix.
+Normalize raw counts by voom in limma. Counts are different in each sample based on the amount of tissue used to extract RNA. Normalizing counts will make them comparable to each other.
