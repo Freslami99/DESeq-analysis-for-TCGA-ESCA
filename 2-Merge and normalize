@@ -1,0 +1,18 @@
+##### Merge RNAseq data #####
+rnacounts <- gdcRNAMerge(metadata = metaMatrix.RNA,
+                         path = rnadir, # the folder in which the data stored
+                         organized = FALSE, # if the data are in separate folders
+                         data.type = 'RNAseq')
+
+##### Merge miRANs data #####
+mircounts <- gdcRNAMerge(metadata = metaMatrix.MIR,
+                         path = mirdir, # the folder in which the data stored
+                         organized = FALSE, # if the data are in separate folders
+                         data.type = 'miRNAs')
+                         
+##### Normalization of RNAseq data #####
+rnaExpr <- gdcVoomNormalization(counts = rnacounts, filter = FALSE)
+?gdcVoomNormalization
+
+##### Normalization of miRNAs data #####
+mirExpr <- gdcVoomNormalization(counts = mircounts, filter = FALSE)
