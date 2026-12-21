@@ -1,0 +1,35 @@
+##### Differential gene expression analysis (DEGAll) #####
+#### RNA
+DEGAll <- gdcDEAnalysis(counts = rnacounts,
+                        group = metaMatrix.RNA$sample_type,
+                        comparison = 'PrimaryTumor-SolidTissueNormal',
+                        method = 'limma')
+
+#### all DEGs report
+deAll <- gdcDEReport(deg = DEGAll, gene.type = 'all')
+
+#### DE long-noncoding
+DeLNC <- gdcDEReport(deg= DEGAll, gene.type = 'long_non_coding')
+
+#### DE protein coding genes
+DePC <- gdcDEReport(deg = DEGAll, gene.type = 'protein_coding')
+
+#plot
+gdcVolcanoPlot(DEGAll)
+gdcVolcanoPlot(DePC)
+gdcVolcanoPlot(DeLNC)
+
+gdcBarPlot(deg = deAll, angle = 45, data.type = 'RNAseq')
+
+degName = rownames(deAll)
+gdcHeatmap(deg.id = degName, metadata = metaMatrix.RNA, rna.expr = rnaExpr)
+
+#### miRNA
+DEmir <- gdcDEAnalysis(counts = mircounts,
+                       group = metaMatrix.MIR$sample_type,
+                       comparison = 'PrimaryTumor-SolidTissueNormal',
+                       method = 'limma')
+DEAllMir <- gdcDEReport(deg = DEmir, gene.type = 'all')
+
+#plot
+gdcVolcanoPlot(DEmir)
