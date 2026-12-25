@@ -14,3 +14,5 @@ Normalize raw counts by voom in limma. Counts are different in each sample based
 3.	Differential gene expression analysis (DEG)
 Counts will be analyzed according to their sample type: tumor vs normal tissue. Using gdcDEAnalysis
 We can get report for all RNAs, protein coding RNA or long non-coding RNA to see how gene expression differs in two tissues (tumor vs normal)
+4.	CE RNA Network
+(Competing Endogenous RNA) To show the correlation between how a long non-coding RNA (lncRNA) affects the numbers of miRNAs and ultimately the amounts of mRNA and gene expression. Using gdcCEAnalysis and CeOutput, we get edges and nodes files which will be used in CytoScape to draw relations between lncRNA>miRNA>mRNA
