@@ -1,0 +1,14 @@
+ceOutput <- gdcCEAnalysis(lnc          = rownames(DeLNC),
+                            pc           = rownames(DePC),
+                            deMIR        = rownames(DEAllMir),
+                            lnc.targets  = 'starBase',
+                            pc.targets   = 'starBase',
+                            rna.expr     = rnaExpr,
+                            mir.expr     = mirExpr)
+
+edges <- gdcExportNetwork(ceNetwork = ceOutput2, net = 'edges')
+nodes <- gdcExportNetwork(ceNetwork = ceOutput2, net = 'nodes')
+
+write.table(edges, "F:/R/ESCA_GDC/edges-1.txt", sep = "\t", quote = F)
+write.table(nodes, "F:/R/ESCA_GDC/nodes-1.txt", sep = "\t", quote = F)
+write.table(ceOutput, "F:/R/ESCA_GDC/ceOutput-1.txt", sep = "\t")
