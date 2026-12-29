@@ -1,0 +1,108 @@
+enrichOutput <- gdcEnrichAnalysis(gene = rownames(deAll), simplify = TRUE)
+# in case of error, change ont = "DO" to ont = "HDO"#
+gdcEnrichAnalysis_fixed <- GDCRNATools:: gdcEnrichAnalysis
+fix(gdcEnrichAnalysis_fixed)
+
+enrichOutput <- gdcEnrichAnalysis_fixed(gene = rownames(deAll), simplify = TRUE)
+
+# basic plots
+library(enrichplot)
+gdcEnrichPlot(enrichOutput, type = 'bar', category = 'GO', num.terms = 10)
+gdcEnrichPlot(enrichOutput, type = 'bubble', category = 'GO', num.terms = 10)
+gdcEnrichPlot(enrichOutput, type = 'bubble', category = 'KEGG', num.terms = 20)
+gdcEnrichPlot(enrichOutput, type = 'bubble', category = 'DO', num.terms = 20)
+
+#
+
+DePC_up <- subset(DePC, logFC > 0)
+DePC_down <- subset(DePC_sig, logFC < 0)
+
+enrichDePc <- gdcEnrichAnalysis_fixed(gene = rownames(DePC), simplify = TRUE)
+enrichUp <- gdcEnrichAnalysis_fixed(gene = rownames(DePC_up), simplify = TRUE)
+enrichDown <- gdcEnrichAnalysis_fixed(gene = rownames(DePC_down), simplify = TRUE)
+
+gdcEnrichPlot(enrichDePc, type = 'bubble', category = 'GO', num.terms = 10)
+
+#chart
+
+# KEGG
+gdcEnrichPlot(enrichUp,   type = 'bubble', category = 'KEGG', num.terms = 15)
+gdcEnrichPlot(enrichDown, type = 'bubble', category = 'KEGG', num.terms = 15)
+gdcEnrichPlot(enrichDePc,   type = 'bubble', category = 'KEGG', num.terms = 15)
+
+# GO
+gdcEnrichPlot(enrichUp,   type = 'bar', category = 'GO_BP', num.terms = 10)
+gdcEnrichPlot(enrichDown, type = 'bar', category = 'GO_BP', num.terms = 10)
+
+# Compare Cluster
+library(clusterProfiler)
+library(org.Hs.eg.db)
+# CC GO chart
+geneList <- list(
+  Up   = rownames(DePC_up),
+  Down = rownames(DePC_down),
+  All  = rownames(DePC)
+)
+
+cc_GO <- compareCluster(
+  geneCluster = geneList,
+  fun = "enrichGO",
+  OrgDb = org.Hs.eg.db,
+  keyType = "ENSEMBL",
+  ont = "BP",
+  pAdjustMethod = "BH",
+  pvalueCutoff = 0.05
+)
+
+dotplot(cc_GO, showCategory = 10)
+
+
+# CC KEGG chart
+# ensemble to entrez:
+map <- bitr(
+  unique(unlist(geneList)),
+  fromType = "ENSEMBL",
+  toType = "ENTREZID",
+  OrgDb = org.Hs.eg.db
+)
+
+geneList_entrez <- lapply(geneList, function(x) {
+  na.omit(map$ENTREZID[match(x, map$ENSEMBL)])
+})
+
+cc_KEGG <- compareCluster(
+  geneCluster = geneList_entrez,
+  fun = "enrichKEGG",
+  organism = "hsa",
+  pvalueCutoff = 0.05
+)
+
+dotplot(cc_KEGG, showCategory = 15)
+#
+
+# top terms (all, up, down) chart
+library(ggplot2)
+
+enrichUp$Group   <- "Up"
+enrichDown$Group <- "Down"
+enrichDePc$Group   <- "All"
+
+df <- rbind(
+  enrichUp[, c("Terms", "Category", "FDR", "Group")],
+  enrichDown[, c("Terms", "Category", "FDR", "Group")],
+  enrichDePc[, c("Terms", "Category", "FDR", "Group")]
+)
+
+df_kegg <- subset(df, Category == "KEGG")
+top_terms <- names(sort(table(df_kegg$Terms), decreasing = TRUE))[1:15]
+df_kegg <- subset(df_kegg, Terms %in% top_terms)
+
+ggplot(df_kegg, aes(x = Group, y = Terms, color = -log10(FDR))) +
+  geom_point(size = 4) +
+  theme_bw() +
+  labs(color = "-log10(FDR)", x = NULL, y = NULL)
+
+#
+
+gdcEnrichPlot(enrichDePc, type = 'bubble', category = 'GO', num.terms = 10)
+gdcEnrichPlot(enrichDePc, type = 'bubble', category = 'GO_BP', num.terms = 10)
